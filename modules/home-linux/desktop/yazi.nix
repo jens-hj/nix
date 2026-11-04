@@ -17,7 +17,7 @@
       keymap.mgr.prepend_keymap = [
         {
           on = "<A-d>";
-          run = ''shell -- ripdrag --and-exit --all "$@"'';
+          run = ''shell -- ripdrag --and-exit --all %s'';
           desc = "Drag selected files out";
         }
         {
