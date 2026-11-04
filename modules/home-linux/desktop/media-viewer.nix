@@ -32,6 +32,13 @@
     "x-m4v"
   ];
 
+  # Keeps the niri column width matched to each file's aspect ratio.
+  niriFit = pkgs.mpvScripts.buildLua {
+    pname = "niri-fit";
+    version = "0";
+    src = ./mpv-niri-fit;
+  };
+
   # Open a directory (default: cwd) straight into the thumbnail gallery.
   mvi = pkgs.writeShellScriptBin "mvi" ''
     exec ${mpv}/bin/mpv --player-operation-mode=pseudo-gui \
@@ -50,6 +57,7 @@ in {
         thumbfast
         (mpv-gallery-view.override {extraThumbgens = 3;})
         mpv-image-viewer.image-positioning
+        niriFit
       ];
 
       config = {
@@ -59,6 +67,10 @@ in {
         border = "no";
         background = "color";
         keep-open = "yes";
+
+        # Full screen height, width from the aspect ratio (niri rule lets
+        # mpv choose its own column width)
+        autofit = "100%x100%";
 
         # Opening one file loads every image and video next to it
         autocreate-playlist = "filter";
