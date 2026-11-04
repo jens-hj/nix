@@ -8,6 +8,7 @@
     ./desktop/waybar.nix
     ./desktop/noctalia.nix
     ./desktop/tuicommander.nix
+    ./desktop/yazi.nix
     ./games/horizon.nix
 
     # Craft apps

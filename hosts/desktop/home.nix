@@ -100,6 +100,7 @@
 
   desktop.enable = true;
   desktop.tuicommander.enable = true;
+  desktop.yazi.enable = true;
   craft = {
     vectorcraft.enable = true;
     cadcraft.enable = true;
