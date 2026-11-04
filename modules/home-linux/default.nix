@@ -9,6 +9,7 @@
     ./desktop/noctalia.nix
     ./desktop/tuicommander.nix
     ./desktop/yazi.nix
+    ./desktop/cosmic-files.nix
     ./games/horizon.nix
 
     # Craft apps
