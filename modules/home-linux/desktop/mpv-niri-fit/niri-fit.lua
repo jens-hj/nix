@@ -64,7 +64,7 @@ local function output_width(window)
     return o and o.logical and o.logical.width
 end
 
-local function fit(_, params)
+local function fit(_, params, attempt)
     if not params or not params.dw or not params.dh or params.dh == 0 then
         return
     end
@@ -73,10 +73,20 @@ local function fit(_, params)
         w, h = h, w
     end
 
+    -- The first file can load before niri has mapped the window
     local window = find_window()
-    if not window or window.is_floating then
+    if not window then
+        attempt = attempt or 1
+        if attempt < 10 then
+            mp.add_timeout(0.1, function() fit(nil, params, attempt + 1) end)
+        end
         return
     end
+    if window.is_floating then
+        return
+    end
+    -- Requires keepaspect-window=no, so this is the height niri assigned
+    -- (screen minus gaps and bars), not one mpv derived from the width
     local tile_height = window.layout.window_size[2]
     local width = math.floor(tile_height * w / h + 0.5)
     local max_width = output_width(window)
@@ -87,6 +97,7 @@ local function fit(_, params)
         return
     end
     last_width = width
+    msg.verbose(string.format("tile height %d, aspect %d:%d -> width %d", tile_height, w, h, width))
     niri({ "action", "set-window-width", "--id", tostring(window.id), tostring(width) })
 end
 

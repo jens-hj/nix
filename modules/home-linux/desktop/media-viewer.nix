@@ -71,6 +71,12 @@ in {
         # Full screen height, width from the aspect ratio (niri rule lets
         # mpv choose its own column width)
         autofit = "100%x100%";
+        # Accept the size niri gives instead of growing to keep the aspect,
+        # which pushed tall images past the bottom of the screen
+        keepaspect-window = "no";
+        # Later files are resized by niri-fit; mpv's own resize request would
+        # race it with a full-screen height
+        auto-window-resize = "no";
 
         # Opening one file loads every image and video next to it
         autocreate-playlist = "filter";
