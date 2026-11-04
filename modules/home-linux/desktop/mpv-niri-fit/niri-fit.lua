@@ -45,23 +45,55 @@ local function find_window()
     end
 end
 
-local function output_width(window)
+local function output_of(window)
     local out = niri({ "--json", "workspaces" })
     if not out then
         return nil
     end
-    local output_name
+    local name
     for _, ws in ipairs(utils.parse_json(out) or {}) do
         if ws.id == window.workspace_id then
-            output_name = ws.output
+            name = ws.output
         end
     end
     out = niri({ "--json", "outputs" })
-    if not out or not output_name then
+    local o = out and name and (utils.parse_json(out) or {})[name]
+    if not o or not o.logical then
         return nil
     end
-    local o = (utils.parse_json(out) or {})[output_name]
-    return o and o.logical and o.logical.width
+    return { name = name, width = o.logical.width }
+end
+
+-- Widest window niri allows on each output (output width minus gaps, struts,
+-- borders and layer-shell exclusive zones). niri doesn't expose that area, so
+-- it is measured once by sizing the column to 100% and reading the result.
+local max_width = {}
+
+local function set_width(window, width)
+    if width == last_width then
+        return
+    end
+    last_width = width
+    niri({ "action", "set-window-width", "--id", tostring(window.id), tostring(width) })
+end
+
+local function measure_max(window, output, width, attempt, prev)
+    local current = find_window()
+    if not current then
+        return
+    end
+    local size = current.layout.window_size[1]
+    -- Wait until niri has applied the 100% width (two equal reads)
+    if size ~= prev and attempt < 10 then
+        mp.add_timeout(0.05, function() measure_max(window, output, width, attempt + 1, size) end)
+        return
+    end
+    max_width[output.name] = size
+    msg.verbose(string.format("max width on %s: %d", output.name, size))
+    last_width = nil
+    if width < size then
+        set_width(window, width)
+    end
 end
 
 local function fit(_, params, attempt)
@@ -89,16 +121,23 @@ local function fit(_, params, attempt)
     -- (screen minus gaps and bars), not one mpv derived from the width
     local tile_height = window.layout.window_size[2]
     local width = math.floor(tile_height * w / h + 0.5)
-    local max_width = output_width(window)
-    if max_width then
-        width = math.min(width, max_width)
-    end
-    if width == last_width then
-        return
-    end
-    last_width = width
     msg.verbose(string.format("tile height %d, aspect %d:%d -> width %d", tile_height, w, h, width))
-    niri({ "action", "set-window-width", "--id", tostring(window.id), tostring(width) })
+
+    local output = output_of(window)
+    if not output then
+        return set_width(window, width)
+    end
+    local max = max_width[output.name]
+    if max then
+        return set_width(window, math.min(width, max))
+    end
+    -- Only media close to the output width can hit the limit; measure then
+    if width < output.width * 0.8 then
+        return set_width(window, width)
+    end
+    last_width = nil
+    niri({ "action", "set-window-width", "--id", tostring(window.id), "100%" })
+    measure_max(window, output, width, 1, nil)
 end
 
 mp.observe_property("video-out-params", "native", fit)
