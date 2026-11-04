@@ -102,6 +102,7 @@
   desktop.tuicommander.enable = true;
   desktop.yazi.enable = true;
   desktop.cosmic-files.enable = true;
+  desktop.media-viewer.enable = true;
   craft = {
     vectorcraft.enable = true;
     cadcraft.enable = true;

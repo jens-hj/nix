@@ -10,6 +10,7 @@
     ./desktop/tuicommander.nix
     ./desktop/yazi.nix
     ./desktop/cosmic-files.nix
+    ./desktop/media-viewer.nix
     ./games/horizon.nix
 
     # Craft apps
