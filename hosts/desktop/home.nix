@@ -103,6 +103,7 @@
   desktop.pastehop = {
     enable = true;
     host = "gmk@192.168.0.190";
+    remoteDir = "/home/gmk/.cache/pastehop/uploads";
   };
   desktop.yazi.enable = true;
   desktop.cosmic-files.enable = true;
