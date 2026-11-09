@@ -100,6 +100,10 @@
 
   desktop.enable = true;
   desktop.tuicommander.enable = true;
+  desktop.pastehop = {
+    enable = true;
+    host = "gmk@192.168.0.190";
+  };
   desktop.yazi.enable = true;
   desktop.cosmic-files.enable = true;
   desktop.media-viewer.enable = true;

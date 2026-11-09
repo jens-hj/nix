@@ -8,6 +8,7 @@
     ./desktop/waybar.nix
     ./desktop/noctalia.nix
     ./desktop/tuicommander.nix
+    ./desktop/pastehop.nix
     ./desktop/yazi.nix
     ./desktop/cosmic-files.nix
     ./desktop/media-viewer.nix
