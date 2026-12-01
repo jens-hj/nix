@@ -123,6 +123,8 @@
 
   srv.minecraft.enable = true;
 
+  desktop.luciole.enable = true;
+
   services.pcscd.enable = true;
   services.udev.extraRules = ''
     # Rules for Oryx web flashing and live training

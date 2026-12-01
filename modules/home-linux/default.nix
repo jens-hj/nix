@@ -11,6 +11,7 @@
     ./desktop/pastehop.nix
     ./desktop/yazi.nix
     ./desktop/cosmic-files.nix
+    ./desktop/luciole.nix
     ./desktop/media-viewer.nix
     ./games/horizon.nix
 

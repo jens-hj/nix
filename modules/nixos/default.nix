@@ -9,6 +9,7 @@
     ./srv/cluster-node.nix
     ./visuals/theme.nix
     ./desktop/noctalia.nix
+    ./desktop/luciole.nix
     ./srv/k3s-agent.nix
     ./srv/nas.nix
     ./srv/zigbee.nix

@@ -106,7 +106,7 @@
     remoteDir = "/home/gmk/.cache/pastehop/uploads";
   };
   desktop.yazi.enable = true;
-  desktop.cosmic-files.enable = true;
+  desktop.luciole.enable = true;
   desktop.media-viewer.enable = true;
   craft = {
     vectorcraft.enable = true;
@@ -153,6 +153,8 @@
         # 7TV and IVE not in NUR - install manually
       ];
       profiles.default.settings = {
+        # File dialogs through the portal (Luciole) instead of GTK's own
+        "widget.use-xdg-desktop-portal.file-picker" = 1;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
         "media.av1.enabled" = true;
@@ -181,6 +183,8 @@
         # 7TV and IVE not in NUR - install manually
       ];
       profiles.default.settings = {
+        # File dialogs through the portal (Luciole) instead of GTK's own
+        "widget.use-xdg-desktop-portal.file-picker" = 1;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
         "media.av1.enabled" = true;

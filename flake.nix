@@ -45,6 +45,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # File manager from the Noctalia project.
+    # NOTE: the `cachix` branch tracks the latest CI-cached commit; do NOT add
+    # `inputs.nixpkgs.follows`, it would invalidate the binary cache.
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+
     # Terminal
     termy = {
       url = "github:lassejlv/termy";
