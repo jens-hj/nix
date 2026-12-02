@@ -26,27 +26,39 @@
 
   nixpkgs.overlays = [
     inputs.nur.overlays.default
-    (final: prev: {
+    (final: prev: let
+      # Slow unfree builds come from a hand-bumped nixpkgs (see flake.nix).
+      pinned = import inputs.nixpkgs-pinned {
+        inherit (prev.stdenv.hostPlatform) system;
+        config.allowUnfree = true;
+      };
+    in {
+      inherit (pinned) bambu-studio;
+
       # wrapFirefox touches "$out/lib/firefoxpwa/is-packaged-app", but the
       # unwrapped package only ships lib/mozilla, so the dir is missing and the
-      # build fails. Create it so the wrapper has somewhere to write.
-      firefoxpwa-unwrapped = prev.firefoxpwa-unwrapped.overrideAttrs (old: {
-        postInstall = ''
-          ${old.postInstall or ""}
+      # build fails. Create it in the wrapper, so the unwrapped package still
+      # comes from the binary cache.
+      firefoxpwa = prev.firefoxpwa.overrideAttrs (old: {
+        buildCommand = ''
           mkdir -p $out/lib/firefoxpwa
+          ${old.buildCommand}
         '';
       });
 
       # Nixpkgs invokes wrapGAppsHook manually from postBuild without the
       # output name that newer versions of the hook require.
-      modrinth-app = prev.modrinth-app.overrideAttrs (old: {
+      modrinth-app = pinned.modrinth-app.overrideAttrs (old: {
         # Minecraft 26.3 uses SDL3. Its libOpenGL loader fails under XWayland;
         # provide the native Wayland libraries and the Vulkan fallback loader.
-        runtimeDependencies = old.runtimeDependencies + ":" + prev.lib.makeLibraryPath [
-          prev.wayland
-          prev.libxkbcommon
-          prev.vulkan-loader
-        ];
+        runtimeDependencies =
+          old.runtimeDependencies
+          + ":"
+          + prev.lib.makeLibraryPath [
+            pinned.wayland
+            pinned.libxkbcommon
+            pinned.vulkan-loader
+          ];
         buildCommand = ''
           output=out
           gappsWrapperArgs+=(--set-default SDL_VIDEO_DRIVER wayland)

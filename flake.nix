@@ -11,6 +11,10 @@
   inputs = {
     # Nix packages and Home Manager
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Fixed revision for slow packages without a binary cache (unfree:
+    # bambu-studio, modrinth-app), so `nix flake update` does not recompile
+    # them. Bump the rev by hand to update those apps.
+    nixpkgs-pinned.url = "github:nixos/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -40,10 +44,9 @@
     # Desktop Environment
     vicinae.url = "github:vicinaehq/vicinae"; # tell Nixos where to get Vicinae
     niri.url = "github:sodiboo/niri-flake";
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # NOTE: no `inputs.nixpkgs.follows`, so the patched shell is recompiled
+    # only when noctalia itself updates, not on every nixpkgs bump.
+    noctalia.url = "github:noctalia-dev/noctalia-shell";
 
     # File manager from the Noctalia project.
     # NOTE: the `cachix` branch tracks the latest CI-cached commit; do NOT add
@@ -66,10 +69,9 @@
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
 
     # CAD
-    solidcraft = {
-      url = "github:tangency-labs/solidcraft";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # NOTE: no `inputs.nixpkgs.follows`, so the Rust build is redone only when
+    # solidcraft itself updates, not on every nixpkgs bump.
+    solidcraft.url = "github:tangency-labs/solidcraft";
 
     git.url = "github:kpbaks/git.fish";
     ctrl-z.url = "github:kpbaks/ctrl-z.fish";
