@@ -34,6 +34,7 @@
           xc-sim = "xcodebuild -scheme Nanolet -destination 'platform=iOS Simulator,name=iPhone 16' BUILD_DIR=./build; xcrun simctl install booted ./build/Debug-iphonesimulator/Nanolet.app/; xcrun simctl launch booted Unincorporated.Dev.Nanolet";
           lg = "lazygit";
           e = "exit";
+          mcwho = "nix shell nixpkgs#python3Packages.mcstatus -c mcstatus 192.168.0.127 status";
         };
         shellAliases = {
           space = "duf --hide-fs squashfs";
