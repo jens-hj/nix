@@ -4,7 +4,7 @@
   inputs,
   ...
 }: {
-  imports = [./hardware.nix];
+  imports = [./hardware.nix ./mcs.nix];
 
   home-manager.users.j = {
     imports = [
