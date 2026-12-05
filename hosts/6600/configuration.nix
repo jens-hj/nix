@@ -53,6 +53,7 @@
   };
 
   users.users.j = {
+    linger = true;
     isNormalUser = true;
     extraGroups = ["networkmanager" "wheel"];
     openssh.authorizedKeys.keys = [
@@ -66,6 +67,60 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [helix wget git];
+
+  networking.firewall.allowedTCPPorts = [18443 25565];
+  networking.firewall.allowedUDPPorts = [24454];
+  users.groups.minecraft = {};
+  users.users.minecraft = {
+    isSystemUser = true;
+    group = "minecraft";
+    home = "/var/lib/minecraft";
+  };
+  systemd.services.minecraft-engineering = {
+    description = "Engineering Minecraft server";
+    wantedBy = ["multi-user.target"];
+    after = ["network.target"];
+    unitConfig.ConditionPathExists = "/var/lib/minecraft/engineering/world/level.dat";
+    serviceConfig = {
+      User = "minecraft";
+      Group = "minecraft";
+      StateDirectory = "minecraft";
+      WorkingDirectory = "/var/lib/minecraft/engineering";
+      ExecStart = "${pkgs.jdk21_headless}/bin/java -Xms4G -Xmx20G @user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.266/unix_args.txt nogui";
+      Restart = "on-failure";
+      RestartSec = "10s";
+      TimeoutStopSec = "5min";
+      UMask = "0027";
+    };
+  };
+
+  systemd.services.engineering-heap-sampler = {
+    description = "Read Minecraft JVM heap counters";
+    wantedBy = ["multi-user.target"];
+    after = ["minecraft-engineering.service"];
+    path = [pkgs.coreutils pkgs.gawk pkgs.systemd pkgs.jdk21_headless];
+    serviceConfig = {
+      User = "minecraft";
+      Group = "minecraft";
+      RuntimeDirectory = "engineering-heap";
+      NoNewPrivileges = true;
+      Restart = "always";
+      RestartSec = "10s";
+    };
+    script = ''
+      pid=$(systemctl show minecraft-engineering.service -p MainPID --value)
+      [[ "$pid" != 0 ]] || exit 0
+      jstat -gc "$pid" 3000 | awk '
+        NR == 1 { for (i = 1; i <= NF; i++) field[$i] = i; next }
+        ("S0U" in field && "S1U" in field && "EU" in field && "OU" in field) {
+          print int($(field["S0U"]) + $(field["S1U"]) + $(field["EU"]) + $(field["OU"])); fflush()
+        }
+      ' | while read -r kib; do
+        printf '%s %s %s\n' "$pid" "$(date +%s)" "$kib" > /run/engineering-heap/sample.tmp
+        mv -f /run/engineering-heap/sample.tmp /run/engineering-heap/sample
+      done
+    '';
+  };
 
   system.stateVersion = "26.05";
 }
