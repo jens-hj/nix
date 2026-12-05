@@ -133,7 +133,7 @@
     })
   ];
 
-  srv.minecraft.enable = true;
+  srv.minecraft.enable = false;
 
   desktop.luciole.enable = true;
 
