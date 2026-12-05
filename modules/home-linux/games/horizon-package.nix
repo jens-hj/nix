@@ -6,13 +6,17 @@
   makeWrapper,
   makeDesktopItem,
 }: let
-  version = "0.2.16";
+  version = "0.2.108";
+  asset = "launcher%40${version}/horizon-launcher-linux-x86_64.tar.gz";
   launcher = stdenvNoCC.mkDerivation {
     pname = "horizon-launcher-unwrapped";
     inherit version;
     src = fetchurl {
-      url = "https://github.com/horizon-rust/horizon/releases/download/launcher%40${version}/horizon-launcher-linux-x86_64.tar.gz";
-      hash = "sha256-0x+WEPjZP4KT0sxelcAuZPIBGunBbZAE3N4rKOSOypM=";
+      urls = [
+        "https://github.com/horizon-rust/horizon/releases/download/${asset}"
+        "https://downloads.sourceforge.net/project/horizon-rust.mirror/${asset}"
+      ];
+      hash = "sha256-qX94e/vOab9W83ppv0SeDZp+9037y5B4ZakTsiaRo2U=";
     };
     sourceRoot = ".";
     dontBuild = true;
@@ -75,7 +79,7 @@ in
     meta = {
       description = "Launcher for Horizon, a Rust rewrite of Minecraft Java Edition";
       homepage = "https://playhorizon.dev/";
-      license = lib.licenses.mit;
+      license = lib.licenses.lgpl3Plus;
       platforms = ["x86_64-linux"];
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
     };
