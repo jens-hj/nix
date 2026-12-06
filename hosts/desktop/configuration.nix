@@ -265,6 +265,16 @@
 
   networking.hostName = "j-nixos-d";
   networking.networkmanager.enable = true;
+  # Chromecast from the browser: mDNS discovery and the mirroring stream
+  networking.firewall.interfaces.enp8s0 = {
+    allowedUDPPorts = [5353];
+    allowedUDPPortRanges = [
+      {
+        from = 32768;
+        to = 61000;
+      }
+    ];
+  };
   time.timeZone = "Europe/Copenhagen";
 
   i18n.defaultLocale = "en_DK.UTF-8";
