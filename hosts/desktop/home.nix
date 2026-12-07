@@ -108,6 +108,7 @@
   desktop.yazi.enable = true;
   desktop.luciole.enable = true;
   desktop.media-viewer.enable = true;
+  desktop.cams.enable = true;
   craft = {
     vectorcraft.enable = true;
     cadcraft.enable = true;

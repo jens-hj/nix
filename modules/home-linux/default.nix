@@ -13,6 +13,7 @@
     ./desktop/cosmic-files.nix
     ./desktop/luciole.nix
     ./desktop/media-viewer.nix
+    ./desktop/cams.nix
     ./games/horizon.nix
 
     # Craft apps
