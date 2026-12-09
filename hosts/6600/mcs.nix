@@ -16,7 +16,7 @@
       # Seconds of chat warning before the restart.
       countdown = 300;
       # Jars that are patched or held back on purpose; these are only changed by hand.
-      pinned = ["bits_n_tracks" "createbionics" "photon" "curios"];
+      pinned = ["createbionics" "photon" "curios"];
       ai = {
         command = ["/home/j/.local/bin/claude" "-p" "--allowedTools" "WebFetch" "WebSearch"];
         user = "j";
