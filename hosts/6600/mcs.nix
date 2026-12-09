@@ -10,6 +10,8 @@
       unit = "minecraft-engineering.service";
       instance = "/var/lib/minecraft/engineering";
       backups = "/var/backups/minecraft-engineering";
+      # Full copies a good maintenance run leaves behind; older ones are deleted.
+      keep_backups = 4;
       game_version = "1.21.1";
       loader = "neoforge";
       rcon_password_file = "/home/j/.local/share/engineering-monitor-web/rcon-password";
