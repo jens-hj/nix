@@ -13,6 +13,7 @@
     ./srv/k3s-agent.nix
     ./srv/nas.nix
     ./srv/zigbee.nix
+    ./srv/t3code.nix
   ];
 
   srv.minecraft.enable = lib.mkDefault false;

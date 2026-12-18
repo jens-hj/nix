@@ -23,6 +23,7 @@
     ./editor/vis.nix
     ./editor/zed.nix
     ./editor/vscode.nix
+    ./editor/t3code.nix
 
     # Terminal
     ./terminal/ghostty.nix
@@ -81,6 +82,7 @@
       editor.vis.enable = lib.mkDefault false;
       editor.zed.enable = lib.mkDefault false;
       editor.vscode.enable = lib.mkDefault false;
+      editor.t3code.enable = lib.mkDefault false;
 
       # Terminal
       terminal.ghostty.enable = lib.mkDefault false;
