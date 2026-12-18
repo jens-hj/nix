@@ -95,7 +95,12 @@
     };
 
     # T3 Code
-    t3code.url = "github:omarcresp/t3code-flake";
+    # NOTE: must follow our nixpkgs: with its own (older glibc) the system
+    # mesa driver fails to load and Electron falls back to CPU rendering.
+    t3code = {
+      url = "github:omarcresp/t3code-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Raspberry Pi 5 support (firmware, kernel, bootloader).
     # NOTE: do NOT override `inputs.nixpkgs.follows` here — the upstream cachix
