@@ -9,6 +9,8 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware.nix
+    # Privileged wrapper for vicinae's input server (paste to window, snippets)
+    inputs.vicinae.nixosModules.default
   ];
 
   home-manager.users.j = {
