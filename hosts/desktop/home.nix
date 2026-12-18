@@ -93,6 +93,10 @@
   editor.zed.enable = lib.mkForce true;
   editor.vis.enable = true;
   editor.vscode.enable = lib.mkForce true;
+  editor.t3code = {
+    enable = true;
+    extraPackages = [pkgs.claude-code];
+  };
 
   games.enable = true;
   games.horizon.enable = true;
