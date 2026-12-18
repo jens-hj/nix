@@ -18,6 +18,9 @@
         stylix = {
           enable = true;
           autoEnable = true;
+          # Stylix master still declares 26.11 while unstable is 27.05; drop
+          # this once stylix/release.nix catches up.
+          enableReleaseChecks = false;
           overlays.enable = false;
           targets = {
             zed.enable = false;
