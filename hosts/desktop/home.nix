@@ -134,8 +134,6 @@
     vicinae = {
       enable = true;
       systemd.enable = true;
-      # Avoid the Qt Quick OpenGL initialization crash when opening the launcher.
-      systemd.environment.QT_QUICK_BACKEND = "software";
       settings = {
         font.size = 12;
       };
