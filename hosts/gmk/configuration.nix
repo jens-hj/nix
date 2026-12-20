@@ -3,11 +3,52 @@
   inputs,
   lib,
   ...
-}: {
+}: let
+  rateCalculator = pkgs.requireFile {
+    name = "RateCalculator_3.4.1.zip";
+    sha1 = "82626507cb37300eca956e932a41db23ff6b213c";
+    url = "https://mods.factorio.com/mod/RateCalculator/downloads";
+  };
+  flib = pkgs.requireFile {
+    name = "flib_0.17.2.zip";
+    sha1 = "6c7cedeefbdce89348d1e979a24e5706fd5a4311";
+    url = "https://mods.factorio.com/mod/flib/downloads";
+  };
+  extraZoom = pkgs.requireFile {
+    name = "ExtraZoom_3.1.0.zip";
+    # Release checksum from https://mods.factorio.com/api/mods/ExtraZoom
+    sha1 = "30040042038b242b19a382fafd6b41db4a0d4464";
+    url = "https://mods.factorio.com/mod/ExtraZoom/downloads";
+    meta.license = lib.licenses.unlicense;
+  };
+  textPlates = pkgs.requireFile {
+    name = "textplates_0.8.0.zip";
+    # Release checksum from https://mods.factorio.com/api/mods/textplates
+    sha1 = "52ad7236dcff98f427e93c85de8b52f2ea13f21b";
+    url = "https://mods.factorio.com/mod/textplates/downloads";
+    meta.license = lib.licenses.lgpl3Only;
+  };
+  lawnMower = pkgs.requireFile {
+    name = "lawn-mower_0.2.2.zip";
+    # Release checksum from https://mods.factorio.com/api/mods/lawn-mower
+    sha1 = "2d5bd00155dc0881b99a91bdc4c98c274771e6e1";
+    url = "https://mods.factorio.com/mod/lawn-mower/downloads";
+  };
+  cleanedConcrete = pkgs.requireFile {
+    name = "CleanedConcrete_2.1.0.zip";
+    # Release checksum from https://mods.factorio.com/api/mods/CleanedConcrete
+    sha1 = "540b9737b490a0534f6fcfe55a4591d60c5e55f6";
+    url = "https://mods.factorio.com/mod/CleanedConcrete/downloads";
+    meta.license = lib.licenses.mit;
+  };
+in {
   imports = [./hardware.nix];
 
-  # Enable the Minecraft server
   srv = {
+    t3code = {
+      enable = true;
+      user = "gmk";
+    };
     minecraft = {
       enable = false;
       # importExistingFiles = "/home/gmk/srv/minecraft/commune-bak";
@@ -62,34 +103,86 @@
   services.factorio = {
     enable = true;
     openFirewall = true;
-    package = pkgs.factorio-headless-experimental;
-    saveName = "k2pj";
-    allowedPlayers = ["Avianastra" "KevorkCD" "kpbaks" "personpal"];
-    description = "k2pj";
-    game-name = "k2pj";
-    ## --omitted--
-    # mods = let
-    #   inherit (pkgs) lib;
-    #   modDir = /home/gmk/factorio-mods;
-    #   modList = lib.pipe modDir [
-    #     builtins.readDir
-    #     (lib.filterAttrs (k: v: v == "regular"))
-    #     (lib.mapAttrsToList (k: v: k))
-    #     (builtins.filter (lib.hasSuffix ".zip"))
-    #   ];
-    #   modToDrv = modFileName:
-    #     pkgs.runCommand "copy-factorio-mods" {} ''
-    #       mkdir $out
-    #       cp ${modDir + "/${modFileName}"} $out/${modFileName}
-    #     ''
-    #     // {deps = [];};
-    # in
-    #   builtins.map modToDrv modList;
+    # Pin the server release while nixpkgs' experimental package lags behind.
+    package = pkgs.factorio-headless-experimental.overrideAttrs (_: rec {
+      version = "2.1.25";
+      src = pkgs.fetchurl {
+        name = "factorio_headless_x64-${version}.tar.xz";
+        url = "https://factorio.com/get-download/${version}/headless/linux64";
+        # https://factorio.com/download/sha256sums/
+        sha256 = "78da2f5aa99e9e0af7586d6bf82c04aae91165d53036720dabb26e855688f3ae";
+      };
+    });
+    saveName = "pjkk2";
+    allowedPlayers = ["Avianastra" "KevorkC" "kpbs5" "personpal"];
+    description = "pjkk2";
+    game-name = "pjkk2";
   };
+
+  # Install mods from the Nix store; the service cannot access home directories.
+  # Space Age expansion mods are enabled for the pjkk2 save.
+  systemd.services.factorio.preStart = lib.mkBefore ''
+    mkdir -p /var/lib/factorio/mods
+    install -m 0644 ${rateCalculator} /var/lib/factorio/mods/RateCalculator_3.4.1.zip
+    install -m 0644 ${flib} /var/lib/factorio/mods/flib_0.17.2.zip
+    install -m 0644 ${cleanedConcrete} /var/lib/factorio/mods/CleanedConcrete_2.1.0.zip
+    install -m 0644 ${lawnMower} /var/lib/factorio/mods/lawn-mower_0.2.2.zip
+    install -m 0644 ${extraZoom} /var/lib/factorio/mods/ExtraZoom_3.1.0.zip
+    install -m 0644 ${textPlates} /var/lib/factorio/mods/textplates_0.8.0.zip
+    install -m 0644 ${pkgs.writeText "factorio-mod-list.json" (builtins.toJSON {
+      mods = [
+        {
+          name = "RateCalculator";
+          enabled = true;
+        }
+        {
+          name = "flib";
+          enabled = true;
+        }
+        {
+          name = "base";
+          enabled = true;
+        }
+        {
+          name = "CleanedConcrete";
+          enabled = true;
+        }
+        {
+          name = "lawn-mower";
+          enabled = true;
+        }
+        {
+          name = "ExtraZoom";
+          enabled = true;
+        }
+        {
+          name = "textplates";
+          enabled = true;
+        }
+        {
+          name = "space-age";
+          enabled = true;
+        }
+        {
+          name = "quality";
+          enabled = true;
+        }
+        {
+          name = "elevated-rails";
+          enabled = true;
+        }
+        {
+          name = "recycler";
+          enabled = true;
+        }
+      ];
+    })} /var/lib/factorio/mods/mod-list.json
+  '';
 
   users.defaultUserShell = pkgs.fish;
   users.users.gmk = {
     isNormalUser = true;
+    linger = true;
     extraGroups = ["networkmanager" "wheel"];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILh7s/A2WOBY+O+Q10iwZ5L0dqfbVc+5IaaT9VUHvcl5 jens@Jenss-MacBook-Pro.local"
