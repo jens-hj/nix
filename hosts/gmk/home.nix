@@ -3,12 +3,20 @@
   lib,
   ...
 }: {
+  imports = [
+    ./hapi.nix
+    # GMK currently runs Relay via ~/.local/share/relay/deployment.
+    # Leave its systemd links to that deployment while it owns the service.
+    # ./relay.nix
+  ];
+
   home.username = "gmk";
   home.homeDirectory = "/home/gmk";
 
   home.stateVersion = "25.05";
 
   home.packages = with pkgs; [
+    glab
     mcrcon
   ];
 
