@@ -257,6 +257,12 @@
     };
   };
 
+  fileSystems."/mnt/kingston" = {
+    device = "/dev/disk/by-uuid/bfcb9cad-1ff2-4a15-b378-609ebff4e096";
+    fsType = "ext4";
+    options = ["nofail" "x-systemd.device-timeout=5s" "nosuid" "nodev"];
+  };
+
   boot = {
     supportedFilesystems = ["ntfs"];
     loader = {
