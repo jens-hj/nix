@@ -1,0 +1,57 @@
+--- a/fs/cache.go
++++ b/fs/cache.go
+@@ -1,6 +1,7 @@
+ package fs
+ 
+ import (
++	"bytes"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -562,7 +563,7 @@
+ // cache is offline. Old metadata is not removed, only overwritten (to avoid an
+ // offline session from wiping all metadata on a subsequent serialization).
+ func (f *Filesystem) SerializeAll() {
+-	log.Debug().Msg("Serializing cache metadata to disk.")
++	log.Debug().Msg("Saving changed cache metadata to disk.")
+ 
+ 	allItems := make(map[string][]byte)
+ 	f.metadata.Range(func(k interface{}, v interface{}) bool {
+@@ -579,16 +580,30 @@
+ 		One transaction to bring them all
+ 		and in the darkness write them.
+ 	*/
+-	f.db.Batch(func(tx *bolt.Tx) error {
++	if err := f.db.Batch(func(tx *bolt.Tx) error {
+ 		b := tx.Bucket(bucketMetadata)
++		// Local changes can exist even when the remote delta was empty.
++		// Compare inside the transaction so unchanged pages stay clean.
++		putChanged := func(key string, value []byte) error {
++			k := []byte(key)
++			if old := b.Get(k); old != nil && bytes.Equal(old, value) {
++				return nil
++			}
++			return b.Put(k, value)
++		}
+ 		for k, v := range allItems {
+-			b.Put([]byte(k), v)
++			if err := putChanged(k, v); err != nil {
++				return err
++			}
++			// Offline startup also looks up the root by this alias.
+ 			if k == f.root {
+-				// root item must be updated manually (since there's actually
+-				// two copies)
+-				b.Put([]byte("root"), v)
++				if err := putChanged("root", v); err != nil {
++					return err
++				}
+ 			}
+ 		}
+ 		return nil
+-	})
+-}
++	}); err != nil {
++		log.Error().Err(err).Msg("Could not save cache metadata.")
++	}
++}

@@ -34,8 +34,24 @@
         inherit (prev.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
+      # 0.21.6 treats its own reads as changes and continuously rewrites
+      # store_blobs on Linux. Use the upstream fix (modrinth/code#7984)
+      # until the pinned Nixpkgs includes it. Keep the NixOS game wrapper.
+      modrinth =
+        if prev.lib.versionAtLeast pinned.modrinth-app.version "0.21.10"
+        then pinned.modrinth-app
+        else
+          pinned.modrinth-app.override {
+            modrinth-app-unwrapped = pinned.callPackage ./modrinth-linux.nix {};
+          };
     in {
       inherit (pinned) bambu-studio;
+
+      # OneDriver 0.15 rewrites every cached inode after each poll, even
+      # when idle. Keep saving local edits, but skip identical records.
+      onedriver = prev.onedriver.overrideAttrs (old: {
+        patches = (old.patches or []) ++ [./onedriver-metadata.patch];
+      });
 
       # wrapFirefox touches "$out/lib/firefoxpwa/is-packaged-app", but the
       # unwrapped package only ships lib/mozilla, so the dir is missing and the
@@ -50,7 +66,7 @@
 
       # Nixpkgs invokes wrapGAppsHook manually from postBuild without the
       # output name that newer versions of the hook require.
-      modrinth-app = pinned.modrinth-app.overrideAttrs (old: {
+      modrinth-app = modrinth.overrideAttrs (old: {
         # Minecraft 26.3 uses SDL3. Its libOpenGL loader fails under XWayland;
         # provide the native Wayland libraries and the Vulkan fallback loader.
         runtimeDependencies =
