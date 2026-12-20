@@ -136,6 +136,7 @@
       systemd.enable = true;
       settings = {
         font.size = 12;
+        providers.files.preferences.autoIndexing = false;
       };
     };
     thunderbird = {
