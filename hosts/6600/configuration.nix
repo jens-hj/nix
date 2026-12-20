@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   inputs,
@@ -21,6 +22,7 @@
 
   # Headless server, no desktop shell services
   desktop.noctalia.enable = lib.mkForce false;
+  srv.t3code.enable = true;
 
   # Necessary for using flakes on this system.
   nix.settings.experimental-features = ["nix-command" "flakes"];
@@ -55,7 +57,7 @@
   users.users.j = {
     linger = true;
     isNormalUser = true;
-    extraGroups = ["networkmanager" "wheel"];
+    extraGroups = ["networkmanager" "wheel" "video" "render"];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILh7s/A2WOBY+O+Q10iwZ5L0dqfbVc+5IaaT9VUHvcl5 jens@Jenss-MacBook-Pro.local"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPPIvVodq02iIsuc1TtTS/OHg60ep76xlf3WTxU26jcc j@nixos"
@@ -66,7 +68,18 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  environment.systemPackages = with pkgs; [helix wget git];
+  # RTX 2070 Super (TU104 / Turing) headless compute/GPU support
+  hardware.graphics.enable = true;
+  services.xserver.videoDrivers = ["nvidia"];
+  hardware.nvidia = {
+    open = true;
+    modesetting.enable = true;
+    nvidiaPersistenced = true;
+    nvidiaSettings = false;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+  };
+
+  environment.systemPackages = with pkgs; [helix wget git pciutils];
 
   networking.firewall.allowedTCPPorts = [18443 25565];
   networking.firewall.allowedUDPPorts = [24454];
