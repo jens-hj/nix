@@ -39,6 +39,16 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
   networking.hostName = "gmk1";
   networking.networkmanager.enable = true;
+  # Relay (hosts/gmk/relay.nix): plain HTTP from the Pi cluster's Traefik, which
+  # serves it as https://relay.unincorporated.dev.
+  # Only the cluster nodes may reach it: Traefik's traffic leaves a node with that
+  # node's address, and it can run on any of them. List every node here
+  # (`kubectl get nodes -o wide`) — a missing one shows up as intermittent 502s.
+  networking.firewall.extraCommands = lib.concatMapStrings (node: ''
+    iptables -A nixos-fw -p tcp -s ${node} --dport 7331 -j nixos-fw-accept
+  '') [
+    "192.168.0.125" # k3s server
+  ];
 
   time.timeZone = "Europe/Copenhagen";
 
